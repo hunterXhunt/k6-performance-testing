@@ -1,0 +1,224 @@
+{
+  "annotations": { "list": [] },
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 1,
+  "id": null,
+  "links": [],
+  "panels": [
+    {
+      "collapsed": false,
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 0 },
+      "id": 100,
+      "title": "📊 Overview",
+      "type": "row"
+    },
+    {
+      "datasource": "InfluxDB-K6",
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "thresholds" },
+          "thresholds": { "mode": "absolute", "steps": [
+            { "color": "green", "value": null },
+            { "color": "yellow", "value": 500 },
+            { "color": "red", "value": 1000 }
+          ]},
+          "unit": "ms"
+        }
+      },
+      "gridPos": { "h": 4, "w": 4, "x": 0, "y": 1 },
+      "id": 1,
+      "options": { "colorMode": "background", "graphMode": "none", "reduceOptions": { "calcs": ["lastNotNull"] } },
+      "title": "⏱ Response Time (p95)",
+      "type": "stat",
+      "targets": [{
+        "datasource": "InfluxDB-K6",
+        "query": "SELECT percentile(\"value\", 95) FROM \"http_req_duration\" WHERE $timeFilter",
+        "rawQuery": true,
+        "resultFormat": "time_series"
+      }]
+    },
+    {
+      "datasource": "InfluxDB-K6",
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "thresholds" },
+          "thresholds": { "mode": "absolute", "steps": [
+            { "color": "green", "value": null },
+            { "color": "yellow", "value": 0.01 },
+            { "color": "red", "value": 0.05 }
+          ]},
+          "unit": "percentunit"
+        }
+      },
+      "gridPos": { "h": 4, "w": 4, "x": 4, "y": 1 },
+      "id": 2,
+      "options": { "colorMode": "background", "graphMode": "none", "reduceOptions": { "calcs": ["lastNotNull"] } },
+      "title": "❌ Error Rate",
+      "type": "stat",
+      "targets": [{
+        "datasource": "InfluxDB-K6",
+        "query": "SELECT mean(\"value\") FROM \"http_req_failed\" WHERE $timeFilter",
+        "rawQuery": true,
+        "resultFormat": "time_series"
+      }]
+    },
+    {
+      "datasource": "InfluxDB-K6",
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "thresholds" },
+          "thresholds": { "mode": "absolute", "steps": [
+            { "color": "blue", "value": null }
+          ]},
+          "unit": "short"
+        }
+      },
+      "gridPos": { "h": 4, "w": 4, "x": 8, "y": 1 },
+      "id": 3,
+      "options": { "colorMode": "background", "graphMode": "area", "reduceOptions": { "calcs": ["lastNotNull"] } },
+      "title": "👥 Active VUs",
+      "type": "stat",
+      "targets": [{
+        "datasource": "InfluxDB-K6",
+        "query": "SELECT last(\"value\") FROM \"vus\" WHERE $timeFilter",
+        "rawQuery": true,
+        "resultFormat": "time_series"
+      }]
+    },
+    {
+      "datasource": "InfluxDB-K6",
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "thresholds" },
+          "thresholds": { "mode": "absolute", "steps": [
+            { "color": "green", "value": null }
+          ]},
+          "unit": "reqps"
+        }
+      },
+      "gridPos": { "h": 4, "w": 4, "x": 12, "y": 1 },
+      "id": 4,
+      "options": { "colorMode": "background", "graphMode": "area", "reduceOptions": { "calcs": ["lastNotNull"] } },
+      "title": "🚀 Throughput (req/s)",
+      "type": "stat",
+      "targets": [{
+        "datasource": "InfluxDB-K6",
+        "query": "SELECT mean(\"value\") FROM \"http_reqs\" WHERE $timeFilter",
+        "rawQuery": true,
+        "resultFormat": "time_series"
+      }]
+    },
+    {
+      "datasource": "InfluxDB-K6",
+      "fieldConfig": {
+        "defaults": { "unit": "ms", "color": { "mode": "palette-classic" } }
+      },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 5 },
+      "id": 10,
+      "options": {
+        "legend": { "calcs": ["mean", "max", "p95"], "displayMode": "table", "placement": "bottom" },
+        "tooltip": { "mode": "multi" }
+      },
+      "title": "📈 Response Time — p50 / p90 / p95 / p99",
+      "type": "timeseries",
+      "targets": [
+        {
+          "alias": "p50",
+          "datasource": "InfluxDB-K6",
+          "query": "SELECT percentile(\"value\", 50) FROM \"http_req_duration\" WHERE $timeFilter GROUP BY time($__interval) fill(null)",
+          "rawQuery": true,
+          "resultFormat": "time_series"
+        },
+        {
+          "alias": "p90",
+          "datasource": "InfluxDB-K6",
+          "query": "SELECT percentile(\"value\", 90) FROM \"http_req_duration\" WHERE $timeFilter GROUP BY time($__interval) fill(null)",
+          "rawQuery": true,
+          "resultFormat": "time_series"
+        },
+        {
+          "alias": "p95",
+          "datasource": "InfluxDB-K6",
+          "query": "SELECT percentile(\"value\", 95) FROM \"http_req_duration\" WHERE $timeFilter GROUP BY time($__interval) fill(null)",
+          "rawQuery": true,
+          "resultFormat": "time_series"
+        },
+        {
+          "alias": "p99",
+          "datasource": "InfluxDB-K6",
+          "query": "SELECT percentile(\"value\", 99) FROM \"http_req_duration\" WHERE $timeFilter GROUP BY time($__interval) fill(null)",
+          "rawQuery": true,
+          "resultFormat": "time_series"
+        }
+      ]
+    },
+    {
+      "datasource": "InfluxDB-K6",
+      "fieldConfig": { "defaults": { "unit": "short" } },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 5 },
+      "id": 11,
+      "title": "👥 Virtual Users over Time",
+      "type": "timeseries",
+      "targets": [{
+        "alias": "VUs",
+        "datasource": "InfluxDB-K6",
+        "query": "SELECT last(\"value\") FROM \"vus\" WHERE $timeFilter GROUP BY time($__interval) fill(null)",
+        "rawQuery": true,
+        "resultFormat": "time_series"
+      }]
+    },
+    {
+      "datasource": "InfluxDB-K6",
+      "fieldConfig": { "defaults": { "unit": "percentunit", "min": 0, "max": 1 } },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 13 },
+      "id": 12,
+      "title": "❌ Error Rate over Time",
+      "type": "timeseries",
+      "options": {
+        "fieldConfig": { "defaults": { "custom": { "fillOpacity": 10, "lineWidth": 2 } } }
+      },
+      "targets": [{
+        "alias": "Error Rate",
+        "datasource": "InfluxDB-K6",
+        "query": "SELECT mean(\"value\") FROM \"http_req_failed\" WHERE $timeFilter GROUP BY time($__interval) fill(null)",
+        "rawQuery": true,
+        "resultFormat": "time_series"
+      }]
+    },
+    {
+      "datasource": "InfluxDB-K6",
+      "fieldConfig": { "defaults": { "unit": "Bps" } },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 13 },
+      "id": 13,
+      "title": "🌐 Network I/O",
+      "type": "timeseries",
+      "targets": [
+        {
+          "alias": "Data Sent",
+          "datasource": "InfluxDB-K6",
+          "query": "SELECT mean(\"value\") FROM \"data_sent\" WHERE $timeFilter GROUP BY time($__interval) fill(null)",
+          "rawQuery": true,
+          "resultFormat": "time_series"
+        },
+        {
+          "alias": "Data Received",
+          "datasource": "InfluxDB-K6",
+          "query": "SELECT mean(\"value\") FROM \"data_received\" WHERE $timeFilter GROUP BY time($__interval) fill(null)",
+          "rawQuery": true,
+          "resultFormat": "time_series"
+        }
+      ]
+    }
+  ],
+  "refresh": "5s",
+  "schemaVersion": 38,
+  "tags": ["k6", "performance", "load-testing"],
+  "templating": { "list": [] },
+  "time": { "from": "now-1h", "to": "now" },
+  "timepicker": {},
+  "timezone": "browser",
+  "title": "K6 Performance Testing Dashboard",
+  "uid": "k6-perf-dashboard",
+  "version": 1
+}

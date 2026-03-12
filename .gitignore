@@ -1,0 +1,26 @@
+# Results (generated — ne pas versionner)
+results/*.html
+results/*.json
+results/*.csv
+results/*.xml
+
+# Garder le dossier
+!results/.gitkeep
+
+# Node
+node_modules/
+package-lock.json
+
+# Env
+.env
+.env.local
+.env.*
+!.env.example
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Docker volumes
+influxdb_data/
+grafana_data/
